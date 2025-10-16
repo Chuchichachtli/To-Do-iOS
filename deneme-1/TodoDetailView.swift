@@ -58,19 +58,25 @@ struct TodoDetailView: View {
 
                         if let imageData = todo.imageData,
                            let uiImage = UIImage(data: imageData) {
-                            Image(uiImage: uiImage)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxHeight: 300)
-                                .cornerRadius(8)
+                            ZStack(alignment: .topTrailing) {
+                                Image(uiImage: uiImage)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(maxHeight: 300)
+                                    .cornerRadius(8)
 
-                            Button(role: .destructive) {
-                                withAnimation {
-                                    todo.imageData = nil
-                                    todo.updatedAt = Date()
+                                Button(role: .destructive) {
+                                    withAnimation {
+                                        todo.imageData = nil
+                                        todo.updatedAt = Date()
+                                    }
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.title3)
+                                        .foregroundStyle(.white)
+                                        .background(Circle().fill(.red))
                                 }
-                            } label: {
-                                Label("Remove Image", systemImage: "trash")
+                                .padding(8)
                             }
                         }
 
