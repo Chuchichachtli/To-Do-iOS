@@ -116,6 +116,21 @@ struct MarkdownEditorView: View {
                                         .frame(maxWidth: .infinity)
                                         .cornerRadius(8)
                                 }
+                            case .taskItem(let id, let isChecked, let taskText):
+                                Button(action: {
+                                    toggleTaskItem(id: id, isChecked: isChecked)
+                                }) {
+                                    HStack(alignment: .top, spacing: 8) {
+                                        Image(systemName: isChecked ? "checkmark.square.fill" : "square")
+                                            .foregroundStyle(isChecked ? .green : .secondary)
+                                            .font(.system(size: 18))
+                                        Text(taskText)
+                                            .foregroundStyle(.primary)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .textSelection(.enabled)
+                                    }
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                     }
@@ -187,16 +202,99 @@ struct MarkdownEditorView: View {
         return nil
     }
 
+    private func toggleTaskItem(id: String, isChecked: Bool) {
+        // Find the task item in the text and toggle it
+        let lines = text.components(separatedBy: "\n")
+        var updatedLines: [String] = []
+        var currentId = 0
+
+        for line in lines {
+            if line.range(of: "^- \\[([ x])\\] ", options: .regularExpression) != nil {
+                if currentId == Int(id) {
+                    // Toggle this task
+                    if isChecked {
+                        updatedLines.append(line.replacingOccurrences(of: "- [x] ", with: "- [ ] ", options: .regularExpression))
+                    } else {
+                        updatedLines.append(line.replacingOccurrences(of: "- [ ] ", with: "- [x] ", options: .regularExpression))
+                    }
+                } else {
+                    updatedLines.append(line)
+                }
+                currentId += 1
+            } else {
+                updatedLines.append(line)
+            }
+        }
+
+        text = updatedLines.joined(separator: "\n")
+        onUpdate()
+    }
+
     private func parseMarkdownWithImages() -> [MarkdownElement] {
+        var elements: [MarkdownElement] = []
+
+        // Process line by line to handle task items
+        let lines = text.components(separatedBy: "\n")
+        var currentTextBlock = ""
+        var taskId = 0
+
+        for line in lines {
+            // Check if line is a task item
+            if line.range(of: "^- \\[([ x])\\] (.+)$", options: .regularExpression) != nil {
+                // Add any accumulated text first
+                if !currentTextBlock.isEmpty {
+                    elements.append(contentsOf: parseImagesInText(currentTextBlock))
+                    currentTextBlock = ""
+                }
+
+                // Extract checkbox state and task text
+                let checkboxPattern = "^- \\[([x ])\\] (.+)$"
+                if let regex = try? NSRegularExpression(pattern: checkboxPattern),
+                   let match = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) {
+
+                    let checkboxRange = Range(match.range(at: 1), in: line)!
+                    let textRange = Range(match.range(at: 2), in: line)!
+
+                    let isChecked = line[checkboxRange] == "x"
+                    let taskText = String(line[textRange])
+
+                    elements.append(.taskItem(id: String(taskId), isChecked: isChecked, text: taskText))
+                    taskId += 1
+                }
+            } else {
+                // Regular text line
+                if !currentTextBlock.isEmpty {
+                    currentTextBlock += "\n"
+                }
+                currentTextBlock += line
+            }
+        }
+
+        // Add any remaining text
+        if !currentTextBlock.isEmpty {
+            elements.append(contentsOf: parseImagesInText(currentTextBlock))
+        }
+
+        if elements.isEmpty {
+            return [.text(text.isEmpty ? "*No content*" : text)]
+        }
+
+        return elements
+    }
+
+    private func parseImagesInText(_ textContent: String) -> [MarkdownElement] {
         var elements: [MarkdownElement] = []
         let pattern = "!\\[([^\\]]*)\\]\\(([^\\)]*)\\)"
 
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
-            return [.text(text.isEmpty ? "*No content*" : text)]
+            if !textContent.isEmpty {
+                return [.text(textContent)]
+            }
+            return []
         }
 
-        let nsString = text as NSString
-        let matches = regex.matches(in: text, range: NSRange(location: 0, length: nsString.length))
+        let nsString = textContent as NSString
+        let matches = regex.matches(in: textContent, range: NSRange(location: 0, length: nsString.length))
 
         var lastIndex = 0
         for match in matches {
@@ -227,8 +325,8 @@ struct MarkdownEditorView: View {
             }
         }
 
-        if elements.isEmpty {
-            return [.text(text.isEmpty ? "*No content*" : text)]
+        if elements.isEmpty && !textContent.isEmpty {
+            return [.text(textContent)]
         }
 
         return elements
@@ -238,6 +336,7 @@ struct MarkdownEditorView: View {
 enum MarkdownElement {
     case text(String)
     case image(String)
+    case taskItem(id: String, isChecked: Bool, text: String)
 
     var id: String {
         switch self {
@@ -245,6 +344,8 @@ enum MarkdownElement {
             return "text_\(content.hashValue)"
         case .image(let id):
             return "image_\(id)"
+        case .taskItem(let id, _, _):
+            return "task_\(id)"
         }
     }
 }
