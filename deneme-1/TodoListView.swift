@@ -32,6 +32,9 @@ struct TodoListView: View {
                         isCreatingNew = false
                     })
                 }
+                .onAppear {
+                    initializeOrderIfNeeded()
+                }
         }
     }
 
@@ -106,6 +109,21 @@ struct TodoListView: View {
         // Reorder all remaining todos
         for (index, todo) in todos.enumerated() {
             todo.order = index
+        }
+    }
+
+    private func initializeOrderIfNeeded() {
+        // Check if todos need order initialization
+        // This handles migration from versions without the order property
+        let needsInitialization = todos.contains { $0.order == 0 && todos.count > 1 } ||
+                                   (todos.count > 0 && Set(todos.map { $0.order }).count != todos.count)
+
+        if needsInitialization {
+            // Sort by createdAt to preserve original order, then assign new order values
+            let sortedTodos = todos.sorted { $0.createdAt > $1.createdAt }
+            for (index, todo) in sortedTodos.enumerated() {
+                todo.order = index
+            }
         }
     }
 }
