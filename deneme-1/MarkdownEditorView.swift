@@ -14,6 +14,7 @@ struct MarkdownEditorView: View {
     @FocusState private var isFocused: Bool
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var showImagePicker = false
+    @State private var selection: Range<String.Index>?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -127,8 +128,42 @@ struct MarkdownEditorView: View {
     }
 
     private func wrapSelection(_ prefix: String, _ suffix: String) {
-        text += "\(prefix)selected text\(suffix)"
+        // Try to get selected text from UITextView
+        if let textView = findTextView(),
+           let selectedRange = textView.selectedTextRange,
+           let selectedText = textView.text(in: selectedRange),
+           !selectedText.isEmpty {
+            // Wrap the selected text
+            textView.replace(selectedRange, withText: "\(prefix)\(selectedText)\(suffix)")
+            text = textView.text
+        } else {
+            // No selection, append placeholder text
+            if !text.isEmpty && !text.hasSuffix("\n") {
+                text += "\n"
+            }
+            text += "\(prefix)text\(suffix)"
+        }
         isFocused = true
+    }
+
+    private func findTextView() -> UITextView? {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first else {
+            return nil
+        }
+        return findTextView(in: window)
+    }
+
+    private func findTextView(in view: UIView) -> UITextView? {
+        if let textView = view as? UITextView {
+            return textView
+        }
+        for subview in view.subviews {
+            if let found = findTextView(in: subview) {
+                return found
+            }
+        }
+        return nil
     }
 }
 
