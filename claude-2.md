@@ -1,0 +1,3 @@
+- Currently, the Notes section of the To Do App is quite small, Let's remove the side borders. 
+- We must have text editing and styling and adding images within the notes section. It should function like an MD file editor. 
+- Clicking on add / change reminder should make a pop-up that makes the user choose a date-time. 

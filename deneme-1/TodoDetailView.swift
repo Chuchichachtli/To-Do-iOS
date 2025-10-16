@@ -43,11 +43,8 @@ struct TodoDetailView: View {
                         Text("Notes")
                             .font(.headline)
                             .foregroundStyle(.secondary)
-                        TextEditor(text: $todo.content)
-                            .frame(minHeight: 200)
-                            .padding(8)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(8)
+                        MarkdownEditorView(text: $todo.content)
+                            .frame(minHeight: 300)
                             .onChange(of: todo.content) { _, _ in
                                 todo.updatedAt = Date()
                             }
@@ -130,20 +127,9 @@ struct TodoDetailView: View {
                         }
 
                         Button(action: {
-                            showReminderPicker.toggle()
+                            showReminderPicker = true
                         }) {
                             Label(todo.reminder == nil ? "Add Reminder" : "Change Reminder", systemImage: "bell")
-                        }
-
-                        if showReminderPicker {
-                            DatePicker("Select date and time", selection: Binding(
-                                get: { todo.reminder ?? Date() },
-                                set: { newDate in
-                                    todo.reminder = newDate
-                                    todo.updatedAt = Date()
-                                }
-                            ), displayedComponents: [.date, .hourAndMinute])
-                            .datePickerStyle(.graphical)
                         }
                     }
                 }
@@ -186,6 +172,15 @@ struct TodoDetailView: View {
                 Button("OK", role: .cancel) { imageLoadError = nil }
             } message: {
                 Text(imageLoadError ?? "Failed to load image")
+            }
+            .sheet(isPresented: $showReminderPicker) {
+                ReminderPickerView(selectedDate: Binding(
+                    get: { todo.reminder ?? Date() },
+                    set: { newDate in
+                        todo.reminder = newDate
+                        todo.updatedAt = Date()
+                    }
+                ))
             }
         }
     }
