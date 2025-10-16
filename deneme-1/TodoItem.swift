@@ -18,6 +18,7 @@ final class TodoItem {
     @Attribute(.externalStorage) var inlineImages: Data?
     var createdAt: Date
     var updatedAt: Date
+    var order: Int
 
     init(
         title: String = "",
@@ -27,7 +28,8 @@ final class TodoItem {
         imageData: Data? = nil,
         inlineImages: Data? = nil,
         createdAt: Date = Date(),
-        updatedAt: Date = Date()
+        updatedAt: Date = Date(),
+        order: Int = 0
     ) {
         self.title = title
         self.content = content
@@ -37,6 +39,7 @@ final class TodoItem {
         self.inlineImages = inlineImages
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.order = order
     }
 
     var inlineImagesDictionary: [String: Data] {

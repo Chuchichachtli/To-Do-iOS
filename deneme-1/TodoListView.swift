@@ -10,7 +10,7 @@ import SwiftData
 
 struct TodoListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(filter: #Predicate<TodoItem> { !$0.isCompleted }, sort: \TodoItem.createdAt, order: .reverse)
+    @Query(filter: #Predicate<TodoItem> { !$0.isCompleted }, sort: \TodoItem.order, order: .forward)
     private var todos: [TodoItem]
 
     @State private var selectedTodo: TodoItem?
@@ -46,6 +46,7 @@ struct TodoListView: View {
                 .buttonStyle(.plain)
             }
             .onDelete(perform: deleteTodos)
+            .onMove(perform: moveTodos)
         }
         .environment(\.editMode, Binding.constant(isEditMode ? .active : .inactive))
     }
@@ -65,7 +66,7 @@ struct TodoListView: View {
 
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button {
-                let newTodo = TodoItem()
+                let newTodo = TodoItem(order: todos.count)
                 selectedTodo = newTodo
                 isCreatingNew = true
             } label: {
@@ -85,6 +86,26 @@ struct TodoListView: View {
             for index in offsets {
                 modelContext.delete(todos[index])
             }
+            // Reorder remaining todos
+            updateOrderAfterChange()
+        }
+    }
+
+    private func moveTodos(from source: IndexSet, to destination: Int) {
+        // Create a mutable copy of the todos array
+        var reorderedTodos = Array(todos)
+        reorderedTodos.move(fromOffsets: source, toOffset: destination)
+
+        // Update the order property for all todos
+        for (index, todo) in reorderedTodos.enumerated() {
+            todo.order = index
+        }
+    }
+
+    private func updateOrderAfterChange() {
+        // Reorder all remaining todos
+        for (index, todo) in todos.enumerated() {
+            todo.order = index
         }
     }
 }
