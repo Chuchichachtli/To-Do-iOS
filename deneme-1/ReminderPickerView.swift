@@ -13,14 +13,19 @@ struct ReminderPickerView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
-                DatePicker(
-                    "Select Date and Time",
-                    selection: $selectedDate,
-                    displayedComponents: [.date, .hourAndMinute]
-                )
-                .datePickerStyle(.graphical)
-                .padding()
+            ScrollView {
+                VStack(spacing: 20) {
+                    DatePicker(
+                        "Select Date and Time",
+                        selection: $selectedDate,
+                        displayedComponents: [.date, .hourAndMinute]
+                    )
+                    .datePickerStyle(.graphical)
+                    .padding()
+
+                    Spacer()
+                        .frame(height: 100)
+                }
             }
             .navigationTitle("Set Reminder")
             .navigationBarTitleDisplayMode(.inline)
@@ -37,7 +42,7 @@ struct ReminderPickerView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 }
 
