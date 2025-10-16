@@ -51,7 +51,8 @@ struct TodoDetailView: View {
                             ),
                             onUpdate: {
                                 todo.updatedAt = Date()
-                            }
+                            },
+                            isNewTodo: isNew
                         )
                         .frame(minHeight: 300)
                         .onChange(of: todo.content) { _, _ in

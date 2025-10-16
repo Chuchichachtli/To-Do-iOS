@@ -12,6 +12,7 @@ struct MarkdownEditorView: View {
     @Binding var text: String
     @Binding var inlineImages: [String: Data]
     var onUpdate: () -> Void = {}
+    var isNewTodo: Bool = false
 
     @State private var isEditMode = false
     @FocusState private var isFocused: Bool
@@ -151,7 +152,8 @@ struct MarkdownEditorView: View {
             }
         }
         .onAppear {
-            isEditMode = true
+            // Start in edit mode for new todos, preview mode for existing ones
+            isEditMode = isNewTodo
         }
     }
 
