@@ -10,23 +10,60 @@ import SwiftData
 
 @main
 struct deneme_1App: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            TodoItem.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+    @State private var modelContainer: ModelContainer?
+    @State private var showError = false
+    @State private var errorMessage = ""
 
+    init() {
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let schema = Schema([
+                TodoItem.self,
+            ])
+            let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+            let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            _modelContainer = State(initialValue: container)
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            _showError = State(initialValue: true)
+            _errorMessage = State(initialValue: "Failed to initialize database: \(error.localizedDescription)")
         }
-    }()
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if let modelContainer = modelContainer {
+                ContentView()
+                    .modelContainer(modelContainer)
+            } else {
+                ErrorView(message: errorMessage)
+            }
         }
-        .modelContainer(sharedModelContainer)
+    }
+}
+
+struct ErrorView: View {
+    let message: String
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 60))
+                .foregroundStyle(.red)
+
+            Text("Database Error")
+                .font(.title)
+                .fontWeight(.bold)
+
+            Text(message)
+                .font(.body)
+                .multilineTextAlignment(.center)
+                .padding()
+
+            Text("Please restart the app or contact support if the problem persists.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding()
+        }
+        .padding()
     }
 }

@@ -13,8 +13,14 @@ struct TodoDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var todo: TodoItem
 
+    var isNew: Bool = false
+    var onSave: () -> Void = {}
+    var onCancel: () -> Void = {}
+
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showReminderPicker = false
+    @State private var showValidationAlert = false
+    @State private var imageLoadError: String?
 
     var body: some View {
         NavigationStack {
@@ -76,9 +82,21 @@ struct TodoDetailView: View {
                         }
                         .onChange(of: selectedPhoto) { _, newValue in
                             Task {
-                                if let data = try? await newValue?.loadTransferable(type: Data.self) {
-                                    todo.imageData = data
-                                    todo.updatedAt = Date()
+                                do {
+                                    if let data = try await newValue?.loadTransferable(type: Data.self) {
+                                        // Compress image if needed
+                                        if let uiImage = UIImage(data: data) {
+                                            let maxSize: CGFloat = 1024
+                                            let compressedData = compressImage(uiImage, maxSize: maxSize)
+                                            todo.imageData = compressedData
+                                            todo.updatedAt = Date()
+                                        } else {
+                                            todo.imageData = data
+                                            todo.updatedAt = Date()
+                                        }
+                                    }
+                                } catch {
+                                    imageLoadError = "Failed to load image: \(error.localizedDescription)"
                                 }
                             }
                         }
@@ -131,22 +149,77 @@ struct TodoDetailView: View {
                 }
                 .padding()
             }
-            .navigationTitle("To Do")
+            .navigationTitle(isNew ? "New To Do" : "To Do")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if isNew {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") {
+                            onCancel()
+                            dismiss()
+                        }
+                    }
+                }
+
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
+                        if isNew {
+                            if todo.title.trimmingCharacters(in: .whitespaces).isEmpty {
+                                showValidationAlert = true
+                                return
+                            }
+                            onSave()
+                        }
                         dismiss()
                     }
                 }
             }
+            .alert("Title Required", isPresented: $showValidationAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("Please enter a title for your to-do item.")
+            }
+            .alert("Image Error", isPresented: Binding(
+                get: { imageLoadError != nil },
+                set: { if !$0 { imageLoadError = nil } }
+            )) {
+                Button("OK", role: .cancel) { imageLoadError = nil }
+            } message: {
+                Text(imageLoadError ?? "Failed to load image")
+            }
         }
+    }
+
+    private func compressImage(_ image: UIImage, maxSize: CGFloat) -> Data? {
+        var compression: CGFloat = 1.0
+        var imageData = image.jpegData(compressionQuality: compression)
+        let maxBytes = 5 * 1024 * 1024 // 5MB max
+
+        // Resize if dimensions are too large
+        var resizedImage = image
+        if image.size.width > maxSize || image.size.height > maxSize {
+            let ratio = min(maxSize / image.size.width, maxSize / image.size.height)
+            let newSize = CGSize(width: image.size.width * ratio, height: image.size.height * ratio)
+            UIGraphicsBeginImageContextWithOptions(newSize, false, 1.0)
+            image.draw(in: CGRect(origin: .zero, size: newSize))
+            resizedImage = UIGraphicsGetImageFromCurrentImageContext() ?? image
+            UIGraphicsEndImageContext()
+            imageData = resizedImage.jpegData(compressionQuality: compression)
+        }
+
+        // Compress if file size is too large
+        while let data = imageData, data.count > maxBytes && compression > 0.1 {
+            compression -= 0.1
+            imageData = resizedImage.jpegData(compressionQuality: compression)
+        }
+
+        return imageData
     }
 }
 
 #Preview {
     @Previewable @State var todo = TodoItem(title: "Sample Todo", content: "This is a sample note")
 
-    TodoDetailView(todo: todo)
+    TodoDetailView(todo: todo, isNew: false, onSave: {}, onCancel: {})
         .modelContainer(for: TodoItem.self, inMemory: true)
 }

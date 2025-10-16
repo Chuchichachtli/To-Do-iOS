@@ -14,56 +14,39 @@ struct CompletedListView: View {
     private var completedTodos: [TodoItem]
 
     @State private var selectedTodo: TodoItem?
-    @State private var showingDetail = false
+    @State private var isEditMode = false
 
     var body: some View {
+        listContent
+            .navigationTitle("Completed")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: {
+                        isEditMode.toggle()
+                    }) {
+                        Text(isEditMode ? "Done" : "Edit")
+                    }
+                }
+            }
+            .sheet(item: $selectedTodo) { todo in
+                TodoDetailView(todo: todo)
+            }
+    }
+
+    private var listContent: some View {
         List {
             ForEach(completedTodos) { todo in
                 Button(action: {
                     selectedTodo = todo
-                    showingDetail = true
                 }) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(todo.title.isEmpty ? "Untitled" : todo.title)
-                                .font(.headline)
-                                .strikethrough()
-
-                            if let reminder = todo.reminder {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "bell.fill")
-                                        .font(.caption)
-                                    Text(reminder, style: .date)
-                                        .font(.caption)
-                                }
-                                .foregroundStyle(.secondary)
-                            }
-                        }
-
-                        Spacer()
-
-                        Button(action: {
-                            withAnimation {
-                                todo.isCompleted = false
-                                todo.updatedAt = Date()
-                            }
-                        }) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(.green)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    CompletedTodoRowView(todo: todo)
                 }
                 .buttonStyle(.plain)
             }
             .onDelete(perform: deleteTodos)
         }
-        .navigationTitle("Completed")
-        .navigationBarTitleDisplayMode(.large)
-        .sheet(item: $selectedTodo) { todo in
-            TodoDetailView(todo: todo)
-        }
+        .environment(\.editMode, Binding.constant(isEditMode ? .active : .inactive))
     }
 
     private func deleteTodos(offsets: IndexSet) {
@@ -72,6 +55,45 @@ struct CompletedListView: View {
                 modelContext.delete(completedTodos[index])
             }
         }
+    }
+}
+
+struct CompletedTodoRowView: View {
+    @Bindable var todo: TodoItem
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(todo.title.isEmpty ? "Untitled" : todo.title)
+                    .font(.headline)
+                    .strikethrough()
+
+                if let reminder = todo.reminder {
+                    HStack(spacing: 4) {
+                        Image(systemName: "bell.fill")
+                            .font(.caption)
+                        Text(reminder, style: .date)
+                            .font(.caption)
+                    }
+                    .foregroundStyle(.secondary)
+                }
+            }
+
+            Spacer()
+
+            Button(action: {
+                withAnimation {
+                    todo.isCompleted = false
+                    todo.updatedAt = Date()
+                }
+            }) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(.green)
+            }
+            .buttonStyle(.plain)
+        }
+        .contentShape(Rectangle())
     }
 }
 

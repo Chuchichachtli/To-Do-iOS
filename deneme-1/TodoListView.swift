@@ -15,6 +15,7 @@ struct TodoListView: View {
 
     @State private var selectedTodo: TodoItem?
     @State private var isEditMode = false
+    @State private var isCreatingNew = false
 
     var body: some View {
         NavigationStack {
@@ -22,7 +23,14 @@ struct TodoListView: View {
                 .navigationTitle("My To Dos")
                 .toolbar(content: toolbarContent)
                 .sheet(item: $selectedTodo) { todo in
-                    TodoDetailView(todo: todo)
+                    TodoDetailView(todo: todo, isNew: isCreatingNew, onSave: {
+                        if isCreatingNew {
+                            modelContext.insert(todo)
+                            isCreatingNew = false
+                        }
+                    }, onCancel: {
+                        isCreatingNew = false
+                    })
                 }
         }
     }
@@ -58,8 +66,8 @@ struct TodoListView: View {
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button {
                 let newTodo = TodoItem()
-                modelContext.insert(newTodo)
                 selectedTodo = newTodo
+                isCreatingNew = true
             } label: {
                 Image(systemName: "plus")
             }
