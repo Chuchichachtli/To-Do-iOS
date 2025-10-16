@@ -12,7 +12,7 @@ Extra Instruction: Commit all changes of this todo separately, and mark the todo
 
 - [x] Make the remove image button smaller
 - [x] When a user clicks on add / edit reminder, open the date picker such that the time picker is visible, currently the user needs to scroll down.
-- [x] The buttons of the MD editor are not working. Also, the MD editor should directly show the formatted files instead of the MD code. 
-- [ ] If there is some text selected, clicking on Bold, Italic etc. buttons should apply the changes directly to the selected test
-- [ ] Adding an image to the MD editor does not work. It only prints out ![image](image-url). This needs to be fixed so that the editor can show the image. 
-- [ ] We should add a cancel button to the TodoItem on the top left if this was opened through the add button. This button shall discard a ToDo if the view was opened using the add button.   
+- [x] The buttons of the MD editor are not working. Also, the MD editor should directly show the formatted files instead of the MD code.
+- [x] If there is some text selected, clicking on Bold, Italic etc. buttons should apply the changes directly to the selected test
+- [x] Adding an image to the MD editor does not work. It only prints out ![image](image-url). This needs to be fixed so that the editor can show the image.
+- [x] We should add a cancel button to the TodoItem on the top left if this was opened through the add button. This button shall discard a ToDo if the view was opened using the add button.   
