@@ -20,4 +20,5 @@ Extra Instruction: Commit all changes of this todo separately, and mark the todo
 - [x] If a list has been opened (not created) the notes section should start in the preview mode.
 - [x] Make the MD editor functionalities be in 2 rows instead of the user needing to scroll right to see more buttons. 
 - [x] The to do items shall be able to be moved within the list, by holding the item for 0,5 seconds (at least) and dragging it to anywhere in the list. 
+- [x] Some recent changes must have messed up the saving. Currently new todos are something not saved. Investigate, fix it if you think something is wrong, and then explain to me what happened.
 
