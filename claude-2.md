@@ -16,3 +16,6 @@ Extra Instruction: Commit all changes of this todo separately, and mark the todo
 - [x] If there is some text selected, clicking on Bold, Italic etc. buttons should apply the changes directly to the selected test
 - [x] Adding an image to the MD editor does not work. It only prints out ![image](image-url). This needs to be fixed so that the editor can show the image.
 - [x] We should add a cancel button to the TodoItem on the top left if this was opened through the add button. This button shall discard a ToDo if the view was opened using the add button.   
+- [x] The To Do List functionality is not working in the MD editor. 
+- [x] If a list has been opened (not created) the notes section should start in the preview mode. 
+
