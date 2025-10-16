@@ -43,7 +43,8 @@ struct MarkdownEditorView: View {
                 .buttonStyle(.plain)
 
                 if isEditMode {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    VStack(spacing: 8) {
+                        // First row: Text formatting
                         HStack(spacing: 12) {
                             FormatButton(icon: "bold", title: "Bold") {
                                 wrapSelection("**", "**")
@@ -57,9 +58,15 @@ struct MarkdownEditorView: View {
                                 wrapSelection("~~", "~~")
                             }
 
-                            Divider()
-                                .frame(height: 20)
+                            FormatButton(icon: "number.square", title: "Code") {
+                                wrapSelection("`", "`")
+                            }
 
+                            Spacer()
+                        }
+
+                        // Second row: Lists and media
+                        HStack(spacing: 12) {
                             FormatButton(icon: "number", title: "Ordered List") {
                                 insertAtNewLine("1. ")
                             }
@@ -72,24 +79,20 @@ struct MarkdownEditorView: View {
                                 insertAtNewLine("- [ ] ")
                             }
 
-                            Divider()
-                                .frame(height: 20)
-
-                            FormatButton(icon: "number.square", title: "Code") {
-                                wrapSelection("`", "`")
-                            }
-
                             FormatButton(icon: "photo", title: "Image") {
                                 showImagePicker = true
                             }
+
+                            Spacer()
                         }
                     }
+                    .padding(.vertical, 4)
                 }
 
                 Spacer()
             }
             .padding(.horizontal)
-            .frame(height: 44)
+            .frame(minHeight: isEditMode ? 88 : 44)
             .background(Color(.systemGray6))
 
             // Content Area
