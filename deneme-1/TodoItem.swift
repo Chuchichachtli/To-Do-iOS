@@ -15,6 +15,7 @@ final class TodoItem {
     var isCompleted: Bool
     var reminder: Date?
     @Attribute(.externalStorage) var imageData: Data?
+    @Attribute(.externalStorage) var inlineImages: Data?
     var createdAt: Date
     var updatedAt: Date
 
@@ -24,6 +25,7 @@ final class TodoItem {
         isCompleted: Bool = false,
         reminder: Date? = nil,
         imageData: Data? = nil,
+        inlineImages: Data? = nil,
         createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
@@ -32,7 +34,18 @@ final class TodoItem {
         self.isCompleted = isCompleted
         self.reminder = reminder
         self.imageData = imageData
+        self.inlineImages = inlineImages
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+    }
+
+    var inlineImagesDictionary: [String: Data] {
+        get {
+            guard let data = inlineImages else { return [:] }
+            return (try? JSONDecoder().decode([String: Data].self, from: data)) ?? [:]
+        }
+        set {
+            inlineImages = try? JSONEncoder().encode(newValue)
+        }
     }
 }

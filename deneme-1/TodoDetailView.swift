@@ -43,11 +43,20 @@ struct TodoDetailView: View {
                         Text("Notes")
                             .font(.headline)
                             .foregroundStyle(.secondary)
-                        MarkdownEditorView(text: $todo.content)
-                            .frame(minHeight: 300)
-                            .onChange(of: todo.content) { _, _ in
+                        MarkdownEditorView(
+                            text: $todo.content,
+                            inlineImages: Binding(
+                                get: { todo.inlineImagesDictionary },
+                                set: { todo.inlineImagesDictionary = $0 }
+                            ),
+                            onUpdate: {
                                 todo.updatedAt = Date()
                             }
+                        )
+                        .frame(minHeight: 300)
+                        .onChange(of: todo.content) { _, _ in
+                            todo.updatedAt = Date()
+                        }
                     }
 
                     // Image Section
