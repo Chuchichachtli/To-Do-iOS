@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		D63B5C4E2EA17B58007CE1A7 /* claude.md in Resources */ = {isa = PBXBuildFile; fileRef = D63B5C4D2EA17B55007CE1A7 /* claude.md */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		D63B5C312EA179EB007CE1A7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,6 +31,7 @@
 		D63B5C212EA179EA007CE1A7 /* deneme-1.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "deneme-1.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D63B5C302EA179EB007CE1A7 /* deneme-1Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "deneme-1Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D63B5C3A2EA179EB007CE1A7 /* deneme-1UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "deneme-1UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D63B5C4D2EA17B55007CE1A7 /* claude.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = claude.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -75,6 +80,7 @@
 		D63B5C182EA179E9007CE1A7 = {
 			isa = PBXGroup;
 			children = (
+				D63B5C4D2EA17B55007CE1A7 /* claude.md */,
 				D63B5C232EA179EA007CE1A7 /* deneme-1 */,
 				D63B5C332EA179EB007CE1A7 /* deneme-1Tests */,
 				D63B5C3D2EA179EB007CE1A7 /* deneme-1UITests */,
@@ -212,6 +218,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D63B5C4E2EA17B58007CE1A7 /* claude.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
