@@ -10,89 +10,124 @@ import PhotosUI
 
 struct MarkdownEditorView: View {
     @Binding var text: String
+    @State private var isEditMode = false
     @FocusState private var isFocused: Bool
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var showImagePicker = false
 
     var body: some View {
         VStack(spacing: 0) {
-            // Formatting Toolbar
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    FormatButton(icon: "bold", title: "Bold") {
-                        insertFormatting("**", "**")
+            // Mode Toggle and Formatting Toolbar
+            HStack {
+                Button(action: {
+                    isEditMode.toggle()
+                    if isEditMode {
+                        isFocused = true
                     }
-
-                    FormatButton(icon: "italic", title: "Italic") {
-                        insertFormatting("_", "_")
+                }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: isEditMode ? "eye" : "pencil")
+                        Text(isEditMode ? "Preview" : "Edit")
                     }
+                    .font(.caption)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color(.systemGray5))
+                    .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
 
-                    FormatButton(icon: "strikethrough", title: "Strikethrough") {
-                        insertFormatting("~~", "~~")
-                    }
+                if isEditMode {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            FormatButton(icon: "bold", title: "Bold") {
+                                wrapSelection("**", "**")
+                            }
 
-                    Divider()
-                        .frame(height: 20)
+                            FormatButton(icon: "italic", title: "Italic") {
+                                wrapSelection("*", "*")
+                            }
 
-                    FormatButton(icon: "number", title: "Ordered List") {
-                        insertText("1. ")
-                    }
+                            FormatButton(icon: "strikethrough", title: "Strikethrough") {
+                                wrapSelection("~~", "~~")
+                            }
 
-                    FormatButton(icon: "list.bullet", title: "Bullet List") {
-                        insertText("- ")
-                    }
+                            Divider()
+                                .frame(height: 20)
 
-                    FormatButton(icon: "checklist", title: "Task") {
-                        insertText("- [ ] ")
-                    }
+                            FormatButton(icon: "number", title: "Ordered List") {
+                                insertAtNewLine("1. ")
+                            }
 
-                    Divider()
-                        .frame(height: 20)
+                            FormatButton(icon: "list.bullet", title: "Bullet List") {
+                                insertAtNewLine("- ")
+                            }
 
-                    FormatButton(icon: "link", title: "Link") {
-                        insertFormatting("[", "](url)")
-                    }
+                            FormatButton(icon: "checklist", title: "Task") {
+                                insertAtNewLine("- [ ] ")
+                            }
 
-                    FormatButton(icon: "number.square", title: "Code") {
-                        insertFormatting("`", "`")
-                    }
+                            Divider()
+                                .frame(height: 20)
 
-                    FormatButton(icon: "photo", title: "Image") {
-                        showImagePicker = true
+                            FormatButton(icon: "number.square", title: "Code") {
+                                wrapSelection("`", "`")
+                            }
+
+                            FormatButton(icon: "photo", title: "Image") {
+                                showImagePicker = true
+                            }
+                        }
                     }
                 }
-                .padding(.horizontal)
+
+                Spacer()
             }
+            .padding(.horizontal)
             .frame(height: 44)
             .background(Color(.systemGray6))
 
-            // Text Editor
-            TextEditor(text: $text)
-                .focused($isFocused)
+            // Content Area
+            if isEditMode {
+                TextEditor(text: $text)
+                    .focused($isFocused)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .scrollContentBackground(.hidden)
+                    .font(.body)
+            } else {
+                ScrollView {
+                    Text(LocalizedStringKey(text.isEmpty ? "*No content*" : text))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                        .textSelection(.enabled)
+                }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .scrollContentBackground(.hidden)
+            }
         }
         .photosPicker(isPresented: $showImagePicker, selection: $selectedPhotoItem, matching: .images)
         .onChange(of: selectedPhotoItem) { _, newValue in
             Task {
                 if let data = try? await newValue?.loadTransferable(type: Data.self),
                    let uiImage = UIImage(data: data) {
-                    // In a real app, you'd upload this and get a URL
-                    // For now, we'll just insert markdown image syntax
-                    insertText("![image](image-url)")
+                    insertAtNewLine("![image](image-url)")
                 }
             }
         }
+        .onAppear {
+            isEditMode = true
+        }
     }
 
-    private func insertText(_ insertString: String) {
+    private func insertAtNewLine(_ insertString: String) {
+        if !text.isEmpty && !text.hasSuffix("\n") {
+            text += "\n"
+        }
         text += insertString
         isFocused = true
     }
 
-    private func insertFormatting(_ prefix: String, _ suffix: String) {
-        // Simple implementation: add formatting at the end
-        text += "\(prefix)text\(suffix)"
+    private func wrapSelection(_ prefix: String, _ suffix: String) {
+        text += "\(prefix)selected text\(suffix)"
         isFocused = true
     }
 }
